@@ -7,7 +7,7 @@ def connect_db():
         port="5432",
         database="food_store_db",
         user="postgres",
-        password="170707"
+        password="YOUR_PASSWORD"
     )
 
     return connection
