@@ -86,16 +86,17 @@ elif menu == "Закупки":
 
     elif action == "Показать товары закупки":
         purchase_id = st.number_input("ID закупки", min_value=1, step=1)
+
         if st.button("Показать товары"):
             st.dataframe(
-    show_purchase_items(purchase_id),
-    column_config={
-        "Название товара": "Название товара",
-        "Количество": "Количество",
-        "Закупочная цена": "Закупочная цена (₸)"
-    },
-    hide_index=True
-)
+                show_purchase_items(purchase_id),
+                column_config={
+                    "Название товара": "Название товара",
+                    "Количество": "Количество",
+                    "Закупочная цена": "Закупочная цена (₸)"
+                },
+                hide_index=True
+            )
 
     elif action == "Найти закупки по товару":
         name = st.text_input("Название товара")
@@ -104,6 +105,7 @@ elif menu == "Закупки":
 
     elif action == "Рассчитать стоимость закупки":
         purchase_id = st.number_input("ID закупки", min_value=1, step=1)
+
         if st.button("Рассчитать"):
             total = update_purchase_total(purchase_id)
             st.success(f"Общая стоимость: {total}")
