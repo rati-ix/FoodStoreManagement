@@ -26,21 +26,14 @@ def show_products():
 
     return products
 
-def add_product():
-    product_name = input("ОРЕО: ")
-    category_id = input("8: ")
-
-    cost_price = input("Закупочная цена: ")
-    sale_price = input("Цена продажи: ")
-    unit = input("Единица измерения: ")
-    quantity = input("Количество: ")
+def add_product(product_name, category_id, cost_price, sale_price, unit, quantity):
 
     connection = connect_db()
     cursor = connection.cursor()
 
     cursor.execute("""
         INSERT INTO products
- (product_name, category_id, cost_price, sale_price, unit, quantity)
+        (product_name, category_id, cost_price, sale_price, unit, quantity)
         VALUES (%s, %s, %s, %s, %s, %s)
     """, (product_name, category_id, cost_price, sale_price, unit, quantity))
 
@@ -112,4 +105,59 @@ def show_expiration_dates():
 
 # show_expiration_dates()
 
-    
+
+def delete_product(product_id):
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT product_name
+            FROM products
+            WHERE product_id = %s
+        """, (product_id,))
+
+        product = cursor.fetchone()
+
+        if product is None:
+            return "not_found"
+
+        cursor.execute("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM purchase_items
+                WHERE product_id = %s
+            )
+        """, (product_id,))
+
+        in_purchases = cursor.fetchone()[0]
+
+        cursor.execute("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM sale_items
+                WHERE product_id = %s
+            )
+        """, (product_id,))
+
+        in_sales = cursor.fetchone()[0]
+
+        if in_purchases or in_sales:
+            return "used"
+
+        cursor.execute("""
+            DELETE FROM products
+            WHERE product_id = %s
+        """, (product_id,))
+
+        connection.commit()
+
+        return "deleted"
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        connection.close()
